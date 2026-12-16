@@ -102,7 +102,7 @@ def test_check_model_accepts_charge_and_open_shell():
 
 def test_check_model_elements_h_to_bi():
     # Metals are inside OMol25's range...
-    assert core.check_model("orbmol-v2", [26, 46, 78, 83, 6], 0, 1)[0] == "orbmol-v2"
+    assert core.check_model("orbmol-v2", [26, 46, 78, 83, 6, 1], 0, 1)[0] == "orbmol-v2"
     # ...but nothing heavier than bismuth.
     with pytest.raises(ValueError, match="U"):
         core.check_model("orbmol-v2", [92, 8, 8], 0, 1)
@@ -290,6 +290,42 @@ def test_harmonic_frequencies_linear_and_atom():
     assert one["frequencies_cm1"] == []
 
 
+def _linear_co2_hessian(masses):
+    """A Cartesian Hessian with four known vibrations of exactly linear CO2."""
+    pos = np.array([[0.0, 0.0, 0.0], [1.16, 0.0, 0.0], [-1.16, 0.0, 0.0]])
+    basis = core._translation_rotation_basis(pos, masses)
+    assert basis.shape[1] == 5
+    internal = np.linalg.svd(basis, full_matrices=True)[0][:, 5:]
+    hmw = internal @ np.diag([2.0, 3.0, 5.0, 7.0]) @ internal.T
+    sqm = np.repeat(np.sqrt(masses), 3)
+    return hmw * np.outer(sqm, sqm)
+
+
+@pytest.mark.parametrize("bend", [0.0, 1e-5, 1e-3, 3e-3])
+def test_nearly_linear_molecule_keeps_all_bending_modes(bend):
+    # An optimizer leaves CO2 bent by a few thousandths of an angstrom.
+    # It must still get 3N-5 = 4 modes, with no bend lost or set to zero.
+    masses = np.array([12.0, 16.0, 16.0])
+    hessian = _linear_co2_hessian(masses)
+    pos = [[0.0, 0.0, 0.0], [1.16, bend, 0.0], [-1.16, bend, 0.0]]
+    r = core.harmonic_frequencies(hessian, pos, masses)
+    exact = core.harmonic_frequencies(hessian, [[0, 0, 0], [1.16, 0, 0], [-1.16, 0, 0]], masses)
+    assert len(r["frequencies_cm1"]) == 4
+    assert r["n_imaginary"] == 0
+    assert r["frequencies_cm1"] == pytest.approx(exact["frequencies_cm1"], rel=1e-3)
+    assert min(r["frequencies_cm1"]) > 100
+
+
+def test_bent_molecule_has_three_n_minus_six_modes():
+    assert core._is_linear([[0, 0, 0], [1.16, 0.0, 0], [-1.16, 0.003, 0]])
+    assert not core._is_linear([[0, 0, 0], [1.16, 0.3, 0], [-1.16, 0.3, 0]])
+    masses = np.array([12.0, 16.0, 16.0])
+    bent = [[0.0, 0.0, 0.0], [1.16, 0.3, 0.0], [-1.16, 0.3, 0.0]]
+    assert core._translation_rotation_basis(np.array(bent), masses).shape[1] == 6
+    r = core.harmonic_frequencies(np.eye(9), bent, masses)
+    assert len(r["frequencies_cm1"]) == 3
+
+
 def test_imaginary_frequency_is_negative():
     h = np.zeros((6, 6))
     h[2, 2] = h[5, 5] = -1.0
@@ -425,3 +461,17 @@ def test_resolve_device():
     pytest.importorskip("torch")
     assert core._resolve_device("auto") in ("cpu", "cuda")
     assert core._resolve_device("cpu") == "cpu"
+
+
+
+@pytest.mark.parametrize("charge, mult", [(0, 2), (1, 1), (0, 12), (0, 0)])
+def test_check_model_refuses_impossible_charge_and_multiplicity(charge, mult):
+    """Regression: a manually entered pair that no molecule can have (water,
+    10 electrons, as a doublet) was handed to the model unchecked."""
+    with pytest.raises(ValueError, match="impossible"):
+        core.check_model("orbmol-v2", [8, 1, 1], charge, mult)
+
+
+def test_check_model_accepts_possible_open_shell_pairs():
+    assert core.check_model("orbmol-v2", [8, 1, 1], 1, 2)[0]
+    assert core.check_model("orbmol-v2", [8, 1, 1], 0, 3)[0]
