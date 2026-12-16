@@ -92,6 +92,6 @@ Apache-2.0 licensed by Orbital Materials.
 
 ## Citation
 
-If you use OrbMol results, cite the Orb-v3 paper (Rhodes et al., 2025,
-arXiv:2504.06231) and the OMol25 dataset (Levine et al., 2025,
-arXiv:2505.08762).
+If you use OrbMol results, please cite the Orb-v3 paper (Rhodes et al.,
+2025, arXiv:2504.06231) and the OMol25 dataset (Levine et al., 2025,
+arXiv:2505.08762) along with this plugin: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25275686.svg)](https://doi.org/10.5281/zenodo.25275686)
