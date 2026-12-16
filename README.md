@@ -23,17 +23,24 @@ The AIMNet2 Calculator plugin has the same layout with AIMNet2 as the backend.
   frequencies with imaginary modes marked and the zero-point energy.
   orb-models releases after 0.7.0 also report OrbMol-v2's experimental
   atomic charges and the dipole from them
-- **Optimization:** LBFGS, BFGS or FIRE (ASE), with a live step table and
-  Cancel; optimized coordinates go back to the editor with an undo
-  checkpoint
+- **Optimization:** LBFGS, BFGS or FIRE (ASE), with a live graph of the
+  energy and the largest force per step, a step table, and Cancel;
+  optimized coordinates go back to the editor with an undo checkpoint
 - **Frequencies:** numerical Hessian from the forces, with translations and
   rotations projected out
+- **Vibrations:** pick a mode to see its displacement arrows in the 3D view,
+  or press Play to animate it; the editor's coordinates are put back when it
+  stops. The modes are also drawn as a stick spectrum of band positions;
+  orb-models 0.7.0 gives no atomic charges, so there are no IR intensities
+  (later releases that report charges add approximate ones)
 - **Charge / spin:** read from the molecule (RDKit formal charge and radical
   electrons) or set by hand; every model takes any charge and multiplicity
 - **Device:** CPU, CUDA, or automatic
+- **Summary:** the energy on top and the other results in a labelled grid,
+  with warnings highlighted and a Copy button for plain text
 - Calculations run on a background thread; the dialog stays responsive
 
-![Frequencies tab](docs/frequencies.png)
+![Vibrations tab](docs/frequencies.png)
 
 ## Supported elements
 
