@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 — 2026-12-16
+## 0.0.1 — 2026-12-16
 
 - First release: OrbMol machine-learning potential calculations for the
   molecule in the editor, through orb-models' ASE calculator.
