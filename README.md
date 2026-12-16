@@ -1,5 +1,7 @@
 # OrbMol Calculator
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25275686.svg)](https://doi.org/10.5281/zenodo.25275686)
+
 A MoleditPy plugin for machine-learning potential calculations with
 [OrbMol](https://github.com/orbital-materials/orb-models) through its ASE
 calculator: near-DFT (ωB97M-V/def2-TZVPD) energies and forces for
