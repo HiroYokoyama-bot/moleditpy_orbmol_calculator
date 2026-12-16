@@ -1,0 +1,17 @@
+{
+  "source": "orbmol_calculator/__init__.py",
+  "title": "OrbMol Calculator",
+  "package": "orbmol_calculator",
+  "archive": "orbmol_calculator_{version}.zip",
+  "assets": [
+    "orbmol_calculator_{version}.zip"
+  ],
+  "include": [
+    "README.md",
+    "LICENSE"
+  ],
+  "exclude": [
+    "*/__pycache__/*",
+    "*/.git/*"
+  ]
+}
