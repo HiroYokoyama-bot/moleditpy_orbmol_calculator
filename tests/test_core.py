@@ -102,7 +102,7 @@ def test_check_model_accepts_charge_and_open_shell():
 
 def test_check_model_elements_h_to_bi():
     # Metals are inside OMol25's range...
-    assert core.check_model("orbmol-v2", [26, 46, 78, 83, 6], 0, 1)[0] == "orbmol-v2"
+    assert core.check_model("orbmol-v2", [26, 46, 78, 83, 6, 1], 0, 1)[0] == "orbmol-v2"
     # ...but nothing heavier than bismuth.
     with pytest.raises(ValueError, match="U"):
         core.check_model("orbmol-v2", [92, 8, 8], 0, 1)
@@ -461,3 +461,17 @@ def test_resolve_device():
     pytest.importorskip("torch")
     assert core._resolve_device("auto") in ("cpu", "cuda")
     assert core._resolve_device("cpu") == "cpu"
+
+
+
+@pytest.mark.parametrize("charge, mult", [(0, 2), (1, 1), (0, 12), (0, 0)])
+def test_check_model_refuses_impossible_charge_and_multiplicity(charge, mult):
+    """Regression: a manually entered pair that no molecule can have (water,
+    10 electrons, as a doublet) was handed to the model unchecked."""
+    with pytest.raises(ValueError, match="impossible"):
+        core.check_model("orbmol-v2", [8, 1, 1], charge, mult)
+
+
+def test_check_model_accepts_possible_open_shell_pairs():
+    assert core.check_model("orbmol-v2", [8, 1, 1], 1, 2)[0]
+    assert core.check_model("orbmol-v2", [8, 1, 1], 0, 3)[0]
