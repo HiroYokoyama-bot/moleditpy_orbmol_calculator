@@ -8,6 +8,8 @@ open-shell species.
 
 The AIMNet2 Calculator plugin has the same layout with AIMNet2 as the backend.
 
+![OrbMol Calculator after an optimization](docs/screenshot.png)
+
 ## Features
 
 - **Tasks:** single point, geometry optimization, harmonic frequencies, and
@@ -30,6 +32,8 @@ The AIMNet2 Calculator plugin has the same layout with AIMNet2 as the backend.
   electrons) or set by hand; every model takes any charge and multiplicity
 - **Device:** CPU, CUDA, or automatic
 - Calculations run on a background thread; the dialog stays responsive
+
+![Frequencies tab](docs/frequencies.png)
 
 ## Supported elements
 
