@@ -11,6 +11,8 @@
 - Save results writes a text report (`.txt`) and the run as JSON
   (`.json`, no custom extension); Load results shows a saved run again,
   molecule included. Optimisation records Fmax per step.
+- Requirements: PyTorch < 2.16 (orb-models 0.7.0 uses `torch.jit.script`,
+  which PyTorch 2.16 removed).
 
 ## 0.1.3 — 2026-12-16
 
